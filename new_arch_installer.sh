@@ -133,7 +133,7 @@ fi
 # 8. Helm Plugins
 if command -v helm &> /dev/null; then
     if ! helm plugin list | grep -q "push"; then
-        helm plugin install https://github.com/chartmuseum/helm-push
+        helm plugin install https://github.com/chartmuseum/helm-push --verify=false
     fi
 fi
 
@@ -146,7 +146,7 @@ if command -v kubectl-krew &> /dev/null || command -v krew &> /dev/null; then
     
     echo ">>> Installazione plugin Krew..."
     # Lista di plugin da installare
-    KREW_PLUGINS=(neat oidc-login cnf)
+    KREW_PLUGINS=(neat oidc-login cnf node-shell)
     
     for plugin in "${KREW_PLUGINS[@]}"; do
         if ! kubectl krew list | grep -q "^$plugin "; then
