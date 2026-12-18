@@ -13,3 +13,14 @@ _chezmoi_drift_banner() {
   fi
 }
 precmd_functions+=(_chezmoi_drift_banner)
+
+chezmoi() {
+  command chezmoi "$@"
+  local rc=$?
+  if [[ "$1" == "apply" || "$1" == "update" || "$1" == "re-add" ]] && (( rc == 0 )); then
+    if [[ -z "$(command chezmoi status)" ]]; then
+      rm -f "$HOME/.cache/chezmoi-drift.txt"
+    fi
+  fi
+  return $rc
+}
