@@ -1,6 +1,15 @@
 # Avviso drift dotfiles generato da ansible-pull
-if [[ -s "$HOME/.cache/chezmoi-drift.txt" ]]; then
-  print -P "%F{yellow}⚠ Dotfiles drift rilevato da chezmoi:%f"
-  cat "$HOME/.cache/chezmoi-drift.txt"
-  print -P "%F{cyan}→ Esegui 'chezmoi diff' per vedere i dettagli o 'chezmoi apply' per allineare.%f\n"
-fi
+# if [[ -s "$HOME/.cache/chezmoi-drift.txt" ]]; then
+#   print -P "%F{yellow}⚠ Dotfiles drift rilevato da chezmoi:%f"
+#   cat "$HOME/.cache/chezmoi-drift.txt"
+#   print -P "%F{cyan}→ Esegui 'chezmoi diff' per vedere i dettagli o 'chezmoi apply' per allineare.%f\n"
+# fi
+
+_chezmoi_drift_banner() {
+  if [[ -s "$HOME/.cache/chezmoi-drift.txt" ]]; then
+    local count
+    count=$(wc -l < "$HOME/.cache/chezmoi-drift.txt" | tr -d ' ')
+    print -P "\n%K{red}%F{white}%B ⚠ chezmoi drift (${count} file) — esegui 'chezmoi diff' %b%f%k"
+  fi
+}
+precmd_functions+=(_chezmoi_drift_banner)
