@@ -1,0 +1,8 @@
+README.md
+{{ if not .is_work }}
+.ssh/id_ed25519_work
+work/
+{{ end }}
+{{ if .is_work }}
+.ssh/id_ed25519_personal
+{{ end }}
