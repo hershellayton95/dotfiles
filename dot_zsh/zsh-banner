@@ -24,3 +24,12 @@ chezmoi() {
   fi
   return $rc
 }
+
+_ansible_pull_failed_banner() {
+  if [[ -f "/var/lib/ansible-pull/failed" ]]; then
+    local ts
+    ts=$(< /var/lib/ansible-pull/failed)
+    print -P "\n%K{red}%F{white}%B ✖ ansible-pull fallito (${ts}) — controlla 'journalctl -u ansible-pull.service -n 50' %b%f%k"
+  fi
+}
+precmd_functions+=(_ansible_pull_failed_banner)
