@@ -1,0 +1,4 @@
+alias nv="nvim"
+alias k="kubectl"
+alias g="git" 
+alias gs="git status"

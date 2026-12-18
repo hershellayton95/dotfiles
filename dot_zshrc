@@ -1,12 +1,1 @@
-source $HOME/.zsh/zshrc
-source $HOME/.zsh/zsh_env
-
-
-
-
-
-# Added by LM Studio CLI tool (lms)
-export PATH="$PATH:/home/filippo/.lmstudio/bin"
-
-# Pi
-export PATH="/home/filippo/.pi/agent/bin:$PATH"
+source $HOME/.zsh/.zshrc

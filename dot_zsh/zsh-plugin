@@ -1,0 +1,11 @@
+plugins=(
+	git
+	sudo
+	asdf
+	zsh-history-substring-search
+	zsh-syntax-highlighting
+	zsh-autosuggestions
+	#fast-syntax-highlighting
+	zsh-completions
+	# zsh-autocomplete
+)
