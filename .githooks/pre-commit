@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+RED='\033[0;31m'
+NC='\033[0m'
+errors=0
+
+# Elenco file in staging (aggiunti, copiati o modificati)
+staged_files=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$staged_files" ] && exit 0
+
+while IFS= read -r file; do
+  # Ignora la cartella degli hook stessi
+  [[ "$file" == .githooks/* ]] && continue
+
+  # 1. Verifica che i file .age siano davvero cifrati
+  if [[ "$file" == *.age ]]; then
+    if ! git show ":$file" | head -n 1 | grep -q "^-----BEGIN AGE ENCRYPTED FILE-----"; then
+      echo -e "${RED}[BLOCCATO]${NC} $file termina con .age ma NON sembra cifrato con age!"
+      errors=$((errors + 1))
+    fi
+    continue
+  fi
+
+  # 2. Blocca nomi di file sensibili non cifrati (esclude le chiavi .pub)
+  if [[ "$file" != *.pub ]] && echo "$file" | grep -Eqi '(id_ed25519|id_rsa|secrets.*\.env|\.git-credentials|kube/config|\.ovpn|\.pem$|\.key$)'; then
+    echo -e "${RED}[BLOCCATO]${NC} File sensibile non cifrato: $file (usa: chezmoi add --encrypt)"
+    errors=$((errors + 1))
+    continue
+  fi
+
+  # 3. Cerca chiavi private o token comuni in chiaro nel contenuto
+  if git show ":$file" | grep -Eq '(BEGIN (OPENSSH|RSA|EC|DSA|PGP) PRIVATE KEY|BEGIN PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})'; then
+    echo -e "${RED}[BLOCCATO]${NC} Possibile chiave privata o token in chiaro rilevato in: $file"
+    errors=$((errors + 1))
+  fi
+done <<< "$staged_files"
+
+if [ "$errors" -gt 0 ]; then
+  echo -e "\n${RED}Commit annullato:${NC} trovati $errors potenziali file sensibili in chiaro."
+  echo "Se è un falso positivo intenzionale, puoi forzare con: git commit --no-verify"
+  exit 1
+fi

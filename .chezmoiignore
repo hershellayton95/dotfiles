@@ -21,4 +21,4 @@ README.md
 
 {{- if not (lookPath "starship") }}
 .config/starship.toml
-{{- end }}
+{{- end }}.githooks/
