@@ -2,6 +2,7 @@
 set -euo pipefail
 
 RED='\033[0;31m'
+YELLOW='\033[0;33m'
 NC='\033[0m'
 errors=0
 
@@ -36,8 +37,18 @@ while IFS= read -r file; do
   fi
 done <<< "$staged_files"
 
+# 4. Scansione opzionale con gitleaks (se installato)
+if command -v gitleaks >/dev/null 2>&1; then
+  if ! gitleaks protect --staged --redact; then
+    echo -e "${RED}[BLOCCATO]${NC} gitleaks ha rilevato potenziali segreti nei file in staging."
+    errors=$((errors + 1))
+  fi
+else
+  echo -e "${YELLOW}[INFO]${NC} gitleaks non installato: eseguiti solo i controlli base."
+fi
+
 if [ "$errors" -gt 0 ]; then
-  echo -e "\n${RED}Commit annullato:${NC} trovati $errors potenziali file sensibili in chiaro."
+  echo -e "\n${RED}Commit annullato:${NC} trovati $errors problemi di sicurezza."
   echo "Se è un falso positivo intenzionale, puoi forzare con: git commit --no-verify"
   exit 1
 fi
