@@ -7,6 +7,9 @@
 [includeIf "gitdir:~/workspace/personal/**"]
   path = ~/.config/git/.gitconfig-personal
 
+[includeIf "gitdir:~/.local/share/chezmoi/**"]
+  path = ~/.config/git/.gitconfig-personal
+
 [includeIf "gitdir:~/dotfiles/**"]
   path = ~/.config/git/.gitconfig-personal
 

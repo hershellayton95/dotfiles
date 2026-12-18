@@ -1,8 +1,24 @@
 README.md
-{{ if not .is_work }}
-.ssh/id_ed25519_work
-work/
-{{ end }}
-{{ if .is_work }}
-.ssh/id_ed25519_personal
-{{ end }}
+
+{{- if not (lookPath "git") }}
+.config/git
+.gitconfig
+.git-credentials
+{{- end }}
+
+{{- if not (lookPath "zsh") }}
+.zshrc
+.zsh/
+{{- end }}
+
+{{- if not (lookPath "ssh") }}
+.ssh
+{{- end }}
+
+{{- if not (lookPath "k9s") }}
+.config/k9s
+{{- end }}
+
+{{- if not (lookPath "starship") }}
+.config/starship.toml
+{{- end }}
