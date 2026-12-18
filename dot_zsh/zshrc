@@ -78,6 +78,7 @@ source $HOME/.zsh/zsh-plugin-config
 
 source $ZSH/oh-my-zsh.sh
 source $HOME/.zsh/zsh-alias
+source $HOME/.zsh/zsh-banner
 
 # User configuration
 eval "$(starship init zsh)"

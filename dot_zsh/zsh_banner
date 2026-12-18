@@ -1,0 +1,6 @@
+# Avviso drift dotfiles generato da ansible-pull
+if [[ -s "$HOME/.cache/chezmoi-drift.txt" ]]; then
+  print -P "%F{yellow}⚠ Dotfiles drift rilevato da chezmoi:%f"
+  cat "$HOME/.cache/chezmoi-drift.txt"
+  print -P "%F{cyan}→ Esegui 'chezmoi diff' per vedere i dettagli o 'chezmoi apply' per allineare.%f\n"
+fi
