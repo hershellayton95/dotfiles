@@ -1,18 +1,56 @@
-# Avviso drift dotfiles generato da ansible-pull
-# if [[ -s "$HOME/.cache/chezmoi-drift.txt" ]]; then
-#   print -P "%F{yellow}⚠ Dotfiles drift rilevato da chezmoi:%f"
-#   cat "$HOME/.cache/chezmoi-drift.txt"
-#   print -P "%F{cyan}→ Esegui 'chezmoi diff' per vedere i dettagli o 'chezmoi apply' per allineare.%f\n"
-# fi
+zmodload -F zsh/stat b:zstat
+zmodload zsh/datetime
 
-_chezmoi_drift_banner() {
+_workstation_banners() {
+  local -a banners=()
+
+  # 1. Drift chezmoi
   if [[ -s "$HOME/.cache/chezmoi-drift.txt" ]]; then
     local count
     count=$(wc -l < "$HOME/.cache/chezmoi-drift.txt" | tr -d ' ')
-    print -P "\n%K{red}%F{white}%B ⚠ chezmoi drift (${count} file) — esegui 'chezmoi diff' %b%f%k"
+    banners+=("%K{yellow}%F{white}%B ⚠ chezmoi drift (${count} file) — esegui 'chezmoi diff' %b%f%k")
+  fi
+
+  # 2. Fallimento ansible-pull
+  if [[ -f "/var/lib/ansible-pull/failed" ]]; then
+    local ts
+    ts=$(< /var/lib/ansible-pull/failed)
+    banners+=("%K{red}%F{white}%B ✖ ansible-pull fallito (${ts}) — controlla 'journalctl -u ansible-pull.service -n 50' %b%f%k")
+  fi
+
+  # 3. Promemoria aggiornamento Arch (oltre 14 giorni)
+  local log="/var/log/pacman.log"
+  local max_days=14
+  if [[ -r "$log" ]]; then
+    local -a stat_out
+    if zstat -A stat_out +mtime "$log" 2>/dev/null; then
+      local mtime="$stat_out[1]"
+      if [[ "$mtime" != "$_pacman_log_mtime" ]]; then
+        _pacman_log_mtime="$mtime"
+        local last_line
+        last_line=$(grep 'starting full system upgrade' "$log" | tail -n 1)
+        if [[ -n "$last_line" ]]; then
+          _pacman_last_upgrade_epoch=$(date -d "${last_line:1:10}" +%s 2>/dev/null)
+        fi
+      fi
+      if [[ -n "$_pacman_last_upgrade_epoch" ]]; then
+        local days=$(( (EPOCHSECONDS - _pacman_last_upgrade_epoch) / 86400 ))
+        if (( days >= max_days )); then
+          banners+=("%K{blue}%F{white}%B ↻ Sistema non aggiornato da ${days} giorni — esegui 'yay' %b%f%k")
+        fi
+      fi
+    fi
+  fi
+
+  if (( ${#banners[@]} > 0 )); then
+    print ""
+    local b
+    for b in "${banners[@]}"; do
+      print -P "$b"
+    done
   fi
 }
-precmd_functions+=(_chezmoi_drift_banner)
+precmd_functions+=(_workstation_banners)
 
 chezmoi() {
   command chezmoi "$@"
@@ -24,12 +62,3 @@ chezmoi() {
   fi
   return $rc
 }
-
-_ansible_pull_failed_banner() {
-  if [[ -f "/var/lib/ansible-pull/failed" ]]; then
-    local ts
-    ts=$(< /var/lib/ansible-pull/failed)
-    print -P "\n%K{red}%F{white}%B ✖ ansible-pull fallito (${ts}) — controlla 'journalctl -u ansible-pull.service -n 50' %b%f%k"
-  fi
-}
-precmd_functions+=(_ansible_pull_failed_banner)

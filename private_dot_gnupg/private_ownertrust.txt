@@ -1,0 +1,3 @@
+# List of assigned trustvalues, created Thu 24 Dec 2026 11:00:49 PM CET
+# (Use "gpg --import-ownertrust" to restore them)
+CFAF0228F99590CC7E515913C1868FBB4478377F:6:
